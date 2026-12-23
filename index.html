@@ -156,7 +156,10 @@
     .who { display: flex; flex-wrap: wrap; gap: .5rem; }
     .pick { display: inline-flex; align-items: stretch; min-height: 44px; border: 2px solid var(--line); border-radius: 50px; overflow: hidden; font-weight: 700; max-width: 100%; }
     .pick > button { padding: 0 .95rem; }
-    .pick .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pick .name { display: inline-flex; align-items: center; gap: .35rem; min-width: 0; }
+    .pick .name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pick .name .i { width: 1rem; height: 1rem; stroke-width: 3.5; }
+    .pick.on .name { padding: 0 .4rem; }
     .pick.on { background: var(--c); color: var(--t); border-color: var(--t); box-shadow: 0 0 0 2px var(--c); }
     .pick.on > .step-btn { min-width: 40px; padding: 0; font-size: 1.25rem; }
     .pick output { align-self: center; min-width: 1.1rem; text-align: center; }
@@ -182,6 +185,9 @@
     .receipt .btn { background: #3D0A31; color: #F4FBD3; flex: 1; }
     .receipt .btn.quiet { background: transparent; color: var(--paper-ink); box-shadow: inset 0 0 0 2px var(--paper-ink); }
     .send { margin-top: 1.75rem; }
+    .send p { margin-bottom: 1rem; color: var(--paper-soft); }
+    .send .field { margin-bottom: 1rem; }
+    .send .tick { margin-top: 0; }
     .send h3 { font: 400 1.25rem/1.1 var(--display); margin-bottom: .9rem; }
     .receipt .field { background: #fff; border-color: var(--paper-ink); color-scheme: light; }
     .receipt .field::placeholder { color: var(--paper-soft); }
@@ -352,6 +358,7 @@
                   <button class="friend" @click="managing ? removeFriend(name) : togglePerson(name)"
                     :aria-pressed="managing ? null : String(people.includes(name))"
                     :aria-label="managing ? 'Delete ' + name + ' from saved friends' : name">
+                    <svg class="i" x-show="!managing && people.includes(name)" style="width:1rem;height:1rem;stroke-width:3.5"><use href="#check"/></svg>
                     <span x-text="name"></span>
                     <svg class="i" x-show="managing" style="width:1rem;height:1rem"><use href="#x"/></svg>
                   </button>
@@ -397,12 +404,12 @@
                 <div class="money"><span>$</span><input id="new-price" class="field" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00" x-model="draft.price" @input="itemError = ''"></div>
               </div>
               <div class="full" x-show="people.length" role="group" aria-labelledby="who-new">
-                <span class="label" id="who-new" x-text="anyShares(draft.shares) ? 'Who had it?' : 'Who had it? Everyone, unless you pick.'"></span>
+                <span class="label" id="who-new" x-text="whoLabel(draft.shares)"></span>
                 <div class="who">
                   <template x-for="person in people" :key="person">
                     <div class="pick" :class="{ on: qty(draft.shares, person) }" :style="colors(person)">
                       <button type="button" class="step-btn" x-show="qty(draft.shares, person)" @click="bump(draft.shares, person, -1)" :aria-label="'One less for ' + person">−</button>
-                      <button type="button" class="name" @click="toggleShare(draft.shares, person)" :aria-pressed="String(qty(draft.shares, person) > 0)" x-text="person"></button>
+                      <button type="button" class="name" @click="toggleShare(draft.shares, person)" :aria-pressed="String(qty(draft.shares, person) > 0)"><svg class="i" x-show="qty(draft.shares, person)"><use href="#check"/></svg><span x-text="person"></span></button>
                       <output x-show="qty(draft.shares, person)" x-text="qty(draft.shares, person)"></output>
                       <button type="button" class="step-btn" x-show="qty(draft.shares, person)" @click="bump(draft.shares, person, 1)" :aria-label="'One more for ' + person">+</button>
                     </div>
@@ -438,12 +445,12 @@
                         <div class="money"><span>$</span><input id="edit-price" class="field" type="number" inputmode="decimal" step="0.01" min="0" x-model="edit.price"></div>
                       </div>
                       <div class="full" role="group" aria-labelledby="who-edit">
-                        <span class="label" id="who-edit" x-text="anyShares(edit.shares) ? 'Who had it?' : 'Who had it? Everyone, unless you pick.'"></span>
+                        <span class="label" id="who-edit" x-text="whoLabel(edit.shares)"></span>
                         <div class="who">
                           <template x-for="person in people" :key="person">
                             <div class="pick" :class="{ on: qty(edit.shares, person) }" :style="colors(person)">
                               <button type="button" class="step-btn" x-show="qty(edit.shares, person)" @click="bump(edit.shares, person, -1)" :aria-label="'One less for ' + person">−</button>
-                              <button type="button" class="name" @click="toggleShare(edit.shares, person)" :aria-pressed="String(qty(edit.shares, person) > 0)" x-text="person"></button>
+                              <button type="button" class="name" @click="toggleShare(edit.shares, person)" :aria-pressed="String(qty(edit.shares, person) > 0)"><svg class="i" x-show="qty(edit.shares, person)"><use href="#check"/></svg><span x-text="person"></span></button>
                               <output x-show="qty(edit.shares, person)" x-text="qty(edit.shares, person)"></output>
                               <button type="button" class="step-btn" x-show="qty(edit.shares, person)" @click="bump(edit.shares, person, 1)" :aria-label="'One more for ' + person">+</button>
                             </div>
@@ -516,8 +523,11 @@
 
             <div class="send" x-show="people.length">
               <h3>Tell the table</h3>
-              <label for="pay-note">How to pay you back (optional)</label>
-              <input id="pay-note" class="field" type="text" autocomplete="off" maxlength="80" placeholder="Venmo @your-name" x-model="payNote">
+              <p>Add how to pay you back, if you like. It’s saved only on this device.</p>
+              <label for="pay-venmo">Your Venmo</label>
+              <input id="pay-venmo" class="field" type="text" autocomplete="off" autocapitalize="none" maxlength="60" placeholder="@your-name" x-model="payVenmo">
+              <label for="pay-zelle">Your Zelle number or email</label>
+              <input id="pay-zelle" class="field" type="text" autocomplete="off" autocapitalize="none" maxlength="80" placeholder="555-555-0100" x-model="payZelle">
               <label class="tick"><input type="checkbox" x-model="showItems"> List what each person had</label>
               <pre x-text="groupText"></pre>
               <div class="inline">
@@ -690,7 +700,8 @@
         maxPeople: 30,
         copied: null,
         canShare: !!navigator.share && matchMedia('(pointer: coarse)').matches,
-        payNote: store.read('payNote', ''),
+        payVenmo: store.read('payVenmo', store.read('payNote', '').replace(/^\s*venmo:?\s*/i, '')),
+        payZelle: store.read('payZelle', ''),
         showItems: store.read('showItems', 'false') === 'true',
 
         savedRepo: store.read('savedRepo', []),
@@ -729,7 +740,7 @@
           this.readHash();
 
           ['savedRepo', 'people', 'payerMap', 'colorMap', 'items', 'quickBill', 'quickTipPercent',
-           'quickPeople', 'quickSplitTotal', 'quickSplitPeople', 'payNote', 'showItems']
+           'quickPeople', 'quickSplitTotal', 'quickSplitPeople', 'payVenmo', 'payZelle', 'showItems']
             .forEach(key => this.$watch(key, v => store.write(key, v)));
           EXTRA_KEYS.forEach(key => this.$watch('extras.' + key, v => store.write(key, v)));
 
@@ -815,8 +826,13 @@
         removeFriend(name) { this.savedRepo = this.savedRepo.filter(f => f !== name); },
 
         // ---------- Shares ----------
-        qty: (shares, p) => Object.hasOwn(shares, p) ? Number(shares[p]) || 0 : 0,
+        // Read shares[p] directly: Alpine only redraws for keys it saw being read.
+        qty: (shares, p) => Number(shares[p]) || 0,
         anyShares: shares => Object.values(shares).some(c => c > 0),
+        whoLabel(shares) {
+          const who = this.people.filter(p => this.qty(shares, p));
+          return who.length ? 'Who had it? ' + who.join(', ') : 'Who had it? Everyone, unless you pick.';
+        },
         toggleShare(shares, p) { this.qty(shares, p) ? delete shares[p] : shares[p] = 1; },
         bump(shares, p, by) {
           const next = this.qty(shares, p) + by;
@@ -954,7 +970,10 @@
         },
 
         // ---------- Messages ----------
-        get payLine() { return this.payNote.trim() ? `\n\nPay me back: ${this.payNote.trim()}` : ''; },
+        get payLine() {
+          const ways = [['Venmo', this.payVenmo], ['Zelle', this.payZelle]].filter(([, v]) => v.trim());
+          return ways.length ? '\n\nPay me back:\n' + ways.map(([k, v]) => `${k}: ${v.trim()}`).join('\n') : '';
+        },
         // Everything that isn't food, folded into one short amount.
         rest(o) {
           const net = o.total - o.subtotal;
