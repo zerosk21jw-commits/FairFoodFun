@@ -2,11 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Thyme to Pay so Lettuce Split</title>
   <meta name="description" content="Split a restaurant bill fairly: by what each person ordered, or evenly with or without a tip.">
   <meta name="theme-color" content="#C9E265">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23FFC51F'/%3E%3Ccircle cx='16' cy='16' r='12' fill='%23FFF3B0'/%3E%3Cpath d='M16 5v22M5 16h22M8 8l16 16M24 8 8 24' stroke='%23FFC51F' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-title" content="Thyme to Pay">
   <script>
     // Set the theme before first paint so dark mode doesn't flash.
     (function () {
@@ -111,10 +114,12 @@
 
     /* ---------- Home ---------- */
     .home { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
-    .home-top { padding: 1rem 1.25rem 1.5rem; }
-    .home-top .row { display: flex; justify-content: flex-end; }
+    .home-top { padding: calc(1.75rem + env(safe-area-inset-top)) 1.25rem 1.5rem; }
+    .ask, .title { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+    .ask { margin-top: 1rem; }
+    .ask .icon-btn, .title .icon-btn { box-shadow: inset 0 0 0 2px var(--line); }
     .wordmark { font-size: clamp(2.6rem, 12.5vw, 6.5rem); line-height: .95; letter-spacing: -.01em; }
-    .home-top p { margin-top: 1rem; font-size: 1.2rem; font-weight: 700; }
+    .home-top p { font-size: 1.2rem; font-weight: 700; }
     .choices { flex: 1; display: grid; grid-auto-rows: 1fr; }
     .choice {
       position: relative; overflow: hidden; text-align: left; min-height: 10.5rem;
@@ -128,11 +133,12 @@
     .choice:focus-visible { outline-offset: -6px; }
 
     /* ---------- Tool header ---------- */
-    .bar { display: flex; align-items: center; gap: .25rem; padding: .5rem .75rem; max-width: 72rem; margin: 0 auto; }
+    .bar { display: flex; align-items: center; gap: .25rem; padding: calc(.75rem + env(safe-area-inset-top)) .75rem .5rem; max-width: 72rem; margin: 0 auto; }
     .bar .back { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; padding: 0 .5rem; font-weight: 700; margin-right: auto; }
     .bar .reset { min-height: 44px; padding: 0 .75rem; font-weight: 700; }
     .wrap { max-width: 72rem; margin: 0 auto; padding: .75rem 1.25rem 7rem; }
-    .wrap > h1 { font-size: clamp(2rem, 8.5vw, 3.75rem); margin-bottom: 2rem; }
+    .title { margin-bottom: 2rem; }
+    .title h1 { font-size: clamp(1.9rem, 8vw, 3.75rem); }
 
     /* ---------- Itemized ---------- */
     .cols { display: grid; gap: 3rem; }
@@ -216,7 +222,22 @@
     .dark .peek { background: #F4F7DC; color: #2B0722; }
     .peek b { font-size: 1.3rem; font-weight: 800; }
 
+    .paid-by { margin: 1rem 0 .25rem; }
+    .receipt select.field { font-weight: 700; }
+    .owes .amt.done { text-decoration: line-through; text-decoration-thickness: 3px; color: var(--paper-soft); }
+    .owes .tick { margin: .15rem 0 0; }
+    .sum .left { font-weight: 800; padding-top: .4rem; }
+    .toast { position: fixed; z-index: 6; left: 1.25rem; right: 1.25rem; bottom: calc(1.25rem + env(safe-area-inset-bottom)); display: flex; justify-content: center; pointer-events: none; }
+    .toast > div { pointer-events: auto; display: flex; align-items: center; gap: 1rem; max-width: 100%; padding: .25rem .5rem .25rem 1.1rem; border-radius: 8px; background: #fff; color: #3D0A31; border: 3px solid #3D0A31; font-weight: 700; }
+    .toast span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .toast button { min-height: 44px; padding: 0 .75rem; font-weight: 800; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+
     /* ---------- Even-split tools ---------- */
+    .mine { text-align: left; }
+    .mine summary { min-height: 44px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; list-style: none; }
+    .mine summary::-webkit-details-marker { display: none; }
+    .mine label { margin-top: .75rem; }
+    .mine .hint { margin-top: .5rem; }
     .quick { display: grid; gap: 2rem; }
     .quick .big .field { min-height: 68px; font-size: 2rem; font-weight: 800; padding-left: 2.6rem; }
     .quick .big > span { line-height: 68px; font-size: 2rem; font-weight: 800; }
@@ -244,6 +265,7 @@
     dialog .actions > * { flex: 1; }
     dialog textarea { width: 100%; height: 11rem; padding: .75rem; margin-top: .75rem; background: var(--field); border: 2px solid var(--line); border-radius: 8px; }
 
+    @media (max-width: 55.99rem) { .toast.up { bottom: calc(5rem + env(safe-area-inset-bottom)); } }
     @media (min-width: 56rem) {
       .home-top { padding: 1.5rem 3rem 2.5rem; }
       .choices { grid-template-columns: repeat(3, 1fr); }
@@ -260,7 +282,7 @@
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
   </style>
 </head>
-<body x-data="billSplitter()" :data-view="view" @popstate.window="readHash()" @hashchange.window="readHash()">
+<body x-data="billSplitter()" x-effect="syncTip()" :data-view="view" @popstate.window="readHash()" @hashchange.window="readHash()">
 
   <!-- Icons -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -277,14 +299,8 @@
   <!-- ==================== HOME: which kind of split? ==================== -->
   <main class="home" x-show="view === 'home'">
     <div class="home-top">
-      <div class="row">
-        <button class="icon-btn" @click="toggleDark()" :aria-label="dark ? 'Switch to light mode' : 'Switch to dark mode'">
-          <svg class="i" x-show="!dark"><use href="#moon"/></svg>
-          <svg class="i" x-show="dark" x-cloak><use href="#sun"/></svg>
-        </button>
-      </div>
       <h1 class="wordmark" tabindex="-1">Thyme to pay, so lettuce split</h1>
-      <p>How are you splitting the bill?</p>
+      <div class="ask"><p>How are you splitting the bill?</p><button class="icon-btn" @click="toggleDark()" :aria-label="dark ? 'Switch to light mode' : 'Switch to dark mode'"><svg class="i" x-show="!dark"><use href="#moon"/></svg><svg class="i" x-show="dark" x-cloak><use href="#sun"/></svg></button></div>
     </div>
 
     <div class="choices">
@@ -314,15 +330,11 @@
     <header class="bar">
       <button class="back" @click="go('home')"><svg class="i"><use href="#back"/></svg>Split another way</button>
       <button class="reset" @click="$refs.reset.showModal()">Start over</button>
-      <button class="icon-btn" @click="toggleDark()" :aria-label="dark ? 'Switch to light mode' : 'Switch to dark mode'">
-        <svg class="i" x-show="!dark"><use href="#moon"/></svg>
-        <svg class="i" x-show="dark"><use href="#sun"/></svg>
-      </button>
     </header>
 
     <!-- ---------- By what everyone ordered ---------- -->
     <main class="wrap" x-show="view === 'itemized'">
-      <h1 tabindex="-1">Who ate what?</h1>
+      <div class="title"><h1 tabindex="-1">Who ate what?</h1><button class="icon-btn" @click="toggleDark()" :aria-label="dark ? 'Switch to light mode' : 'Switch to dark mode'"><svg class="i" x-show="!dark"><use href="#moon"/></svg><svg class="i" x-show="dark" x-cloak><use href="#sun"/></svg></button></div>
       <div class="cols">
         <div>
           <section class="step stack" aria-labelledby="h-people">
@@ -339,7 +351,7 @@
             <div>
               <div style="display:flex;justify-content:space-between;align-items:center">
                 <span class="label" style="margin:0">Saved friends</span>
-                <button class="link" @click="managing = !managing" x-text="managing ? 'Done' : 'Edit list'"></button>
+                <button class="link" x-show="savedRepo.length" @click="managing = !managing" x-text="managing ? 'Done' : 'Edit list'"></button>
               </div>
               <div class="friends">
                 <template x-for="name in savedRepo" :key="name">
@@ -351,15 +363,9 @@
                     <svg class="i" x-show="managing" style="width:1rem;height:1rem"><use href="#x"/></svg>
                   </button>
                 </template>
-                <p class="hint" x-show="!savedRepo.length && !managing">Save the people you eat with most, then add them with one tap.</p>
+                <p class="hint" x-show="!savedRepo.length">Anyone you add is saved here, so next time it’s one tap.</p>
               </div>
-              <form x-show="managing" @submit.prevent="addFriend()" style="margin-top:.75rem">
-                <label for="new-friend">Save a friend</label>
-                <div class="inline">
-                  <input id="new-friend" class="field" type="text" autocomplete="off" maxlength="40" x-model="newFriend">
-                  <button class="btn">Save</button>
-                </div>
-              </form>
+              <p class="hint" style="margin-top:.6rem" x-show="managing">Tap a name to delete it from this list.</p>
             </div>
 
             <ul class="diners" x-show="people.length">
@@ -367,7 +373,7 @@
                 <li>
                   <span class="sticker" :style="colors(person)" x-text="person"></span>
                   <div class="pays">
-                    <label :for="'payer-' + n">Paid by</label>
+                    <label :for="'payer-' + n">Covered by</label>
                     <select :id="'payer-' + n" @change="payerMap[person] = $event.target.value">
                       <template x-for="p in people" :key="p">
                         <option :value="p" :selected="payerOf(person) === p" x-text="p === person ? 'Self' : p"></option>
@@ -459,8 +465,18 @@
 
           <section class="step" aria-labelledby="h-extras">
             <h2 id="h-extras">Tax, tip and the rest</h2>
+            <div role="group" aria-labelledby="h-tip" style="margin-bottom:1.25rem">
+              <label for="x-tip" id="h-tip">Tip</label>
+              <div class="pcts" style="grid-template-columns:repeat(3,1fr)">
+                <template x-for="pct in [18, 20, 25]" :key="pct">
+                  <button @click="pickTip(pct)" :aria-pressed="String(tipPct === pct)" x-text="pct + '%'"></button>
+                </template>
+              </div>
+              <div class="money"><span>$</span><input id="x-tip" class="field" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00" x-model="extras.tip" @input="tipPct = null"></div>
+              <p class="hint" style="margin-top:.35rem" x-show="tipPct" x-text="tipPct + '% of ' + money(subtotal) + ', before tax and discounts. It updates as you add items.'"></p>
+            </div>
             <div class="extras">
-              <template x-for="f in extraFields" :key="f.key">
+              <template x-for="f in extraFields.filter(f => f.key !== 'tip')" :key="f.key">
                 <div>
                   <label :for="'x-' + f.key" x-text="f.label"></label>
                   <div class="money"><span x-text="f.key === 'discount' ? '−' : '$'"></span><input :id="'x-' + f.key" class="field" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00" x-model="extras[f.key]"></div>
@@ -483,20 +499,31 @@
               </template>
             </div>
 
+            <div class="paid-by" x-show="people.length">
+              <label for="paid-by">Who paid the bill?</label>
+              <select id="paid-by" class="field" @change="paidBy = $event.target.value">
+                <option value="" :selected="!payer">Not picked yet</option>
+                <template x-for="p in people" :key="p"><option :value="p" :selected="payer === p" x-text="p"></option></template>
+              </select>
+            </div>
+
             <ul class="owes">
               <template x-for="o in owed" :key="o.key">
                 <li>
                   <div class="top">
                     <span class="sticker" :class="{ nobody: o.nobody }" :style="o.nobody ? '' : colors(o.name)" x-text="o.name"></span>
-                    <span class="amt" x-text="money(o.total)"></span>
-                    <button class="icon-btn" x-show="!o.nobody" @click="send(personText(o), o.key)" :aria-label="copied === o.key ? 'Copied' : (canShare ? 'Share' : 'Copy') + ' a message for ' + o.name">
+                    <span class="amt" :class="{ done: settled(o) }" x-text="money(o.total)"></span>
+                    <button class="icon-btn" x-show="!o.nobody && o.name !== payer" @click="send(personText(o), o.key)" :aria-label="copied === o.key ? 'Copied' : (canShare ? 'Share' : 'Copy') + ' a message for ' + o.name">
                       <svg class="i" x-show="copied !== o.key && canShare"><use href="#share"/></svg>
                       <svg class="i" x-show="copied !== o.key && !canShare"><use href="#copy"/></svg>
                       <svg class="i" x-show="copied === o.key"><use href="#check"/></svg>
                     </button>
                   </div>
+                  <small class="cover" x-show="o.name === payer" x-text="'Paid the bill. This is their own share.'"></small>
                   <small class="cover" x-show="o.covering.length" x-text="'Includes ' + o.covering.join(', ')"></small>
                   <small x-text="o.nobody ? 'Edit the items marked “Nobody yet” to assign this.' : breakdown(o)"></small>
+                  <label class="tick" x-show="owes(o)"><input type="checkbox" :checked="settled(o)" @change="settle(o, $event.target.checked)"> <span x-text="'Paid ' + payer + ' back'"></span></label>
+                  <small class="cover" x-show="owes(o) && paidBack[o.name] && !settled(o)" x-text="'Paid ' + money(paidBack[o.name] || 0) + ' before, but the total has changed.'"></small>
                 </li>
               </template>
             </ul>
@@ -507,15 +534,17 @@
                 <div x-show="check[f.key] > 0"><dt x-text="f.label"></dt><dd x-text="(f.key === 'discount' ? '−' : '') + money(check[f.key])"></dd></div>
               </template>
               <div class="total"><dt>Total</dt><dd x-text="money(check.grand)"></dd></div>
+              <div class="left" x-show="payer && owed.some(o => owes(o))"><dt x-text="stillOwed ? 'Still owed to ' + payer : 'Everyone has paid ' + payer + ' back'"></dt><dd x-text="stillOwed ? money(stillOwed) : ''"></dd></div>
             </dl>
 
             <div class="send" x-show="people.length">
               <h3>Tell the table</h3>
-              <p>Add how to pay you back, if you like. It’s saved only on this device.</p>
-              <label for="pay-venmo">Your Venmo</label>
-              <input id="pay-venmo" class="field" type="text" autocomplete="off" autocapitalize="none" maxlength="60" placeholder="@your-name" x-model="payVenmo">
-              <label for="pay-zelle">Your Zelle number or email</label>
-              <input id="pay-zelle" class="field" type="text" autocomplete="off" autocapitalize="none" maxlength="80" placeholder="555-555-0100" x-model="payZelle">
+              <p x-text="'Add how to pay ' + (payer || 'you') + ' back, if you like. It’s saved only on this device.'"></p>
+              <button class="link" x-show="payer && !payDetail('venmo') && !payDetail('zelle') && (payVenmo || payZelle)" @click="useMine()">Use my saved details</button>
+              <label for="pay-venmo" x-text="(payer ? payer + '’s' : 'Your') + ' Venmo'"></label>
+              <input id="pay-venmo" class="field" type="text" autocomplete="off" autocapitalize="none" maxlength="60" placeholder="@your-name" :value="payDetail('venmo')" @input="setPay('venmo', $event.target.value)">
+              <label for="pay-zelle" x-text="(payer ? payer + '’s' : 'Your') + ' Zelle number or email'"></label>
+              <input id="pay-zelle" class="field" type="text" autocomplete="off" autocapitalize="none" maxlength="80" placeholder="555-555-0100" :value="payDetail('zelle')" @input="setPay('zelle', $event.target.value)">
               <label class="tick"><input type="checkbox" x-model="showItems"> List what each person had</label>
               <pre x-text="groupText"></pre>
               <div class="inline">
@@ -538,7 +567,7 @@
 
     <!-- ---------- Evenly, plus a tip ---------- -->
     <main class="wrap" x-show="view === 'tip'">
-      <h1 tabindex="-1">Tip, then split</h1>
+      <div class="title"><h1 tabindex="-1">Tip, then split</h1><button class="icon-btn" @click="toggleDark()" :aria-label="dark ? 'Switch to light mode' : 'Switch to dark mode'"><svg class="i" x-show="!dark"><use href="#moon"/></svg><svg class="i" x-show="dark" x-cloak><use href="#sun"/></svg></button></div>
       <div class="quick">
         <div class="stack">
           <div>
@@ -576,13 +605,21 @@
               <span x-text="copied === 'tip' ? 'Copied' : canShare ? 'Share' : 'Copy for your friends'"></span>
             </button>
           </div>
+          <details class="mine">
+            <summary x-text="payVenmo || payZelle ? 'Change your Venmo or Zelle' : 'Add your Venmo or Zelle'"></summary>
+            <label for="tip-venmo">Your Venmo</label>
+            <input id="tip-venmo" class="field" type="text" autocomplete="off" autocapitalize="none" maxlength="60" placeholder="@your-name" x-model="payVenmo">
+            <label for="tip-zelle">Your Zelle number or email</label>
+            <input id="tip-zelle" class="field" type="text" autocomplete="off" autocapitalize="none" maxlength="80" placeholder="555-555-0100" x-model="payZelle">
+            <p class="hint">Added to the message you send. Saved only on this device.</p>
+          </details>
         </div>
       </div>
     </main>
 
     <!-- ---------- Evenly, tip already in ---------- -->
     <main class="wrap" x-show="view === 'split'">
-      <h1 tabindex="-1">Just split it</h1>
+      <div class="title"><h1 tabindex="-1">Just split it</h1><button class="icon-btn" @click="toggleDark()" :aria-label="dark ? 'Switch to light mode' : 'Switch to dark mode'"><svg class="i" x-show="!dark"><use href="#moon"/></svg><svg class="i" x-show="dark" x-cloak><use href="#sun"/></svg></button></div>
       <div class="quick">
         <div class="stack">
           <div>
@@ -610,9 +647,21 @@
               <span x-text="copied === 'even' ? 'Copied' : canShare ? 'Share' : 'Copy for your friends'"></span>
             </button>
           </div>
+          <details class="mine">
+            <summary x-text="payVenmo || payZelle ? 'Change your Venmo or Zelle' : 'Add your Venmo or Zelle'"></summary>
+            <label for="even-venmo">Your Venmo</label>
+            <input id="even-venmo" class="field" type="text" autocomplete="off" autocapitalize="none" maxlength="60" placeholder="@your-name" x-model="payVenmo">
+            <label for="even-zelle">Your Zelle number or email</label>
+            <input id="even-zelle" class="field" type="text" autocomplete="off" autocapitalize="none" maxlength="80" placeholder="555-555-0100" x-model="payZelle">
+            <p class="hint">Added to the message you send. Saved only on this device.</p>
+          </details>
         </div>
       </div>
     </main>
+  </div>
+
+  <div class="toast" role="status" :class="{ up: view === 'itemized' && check.grand > 0 && !receiptInView }">
+    <div x-show="toast" x-cloak><span x-text="toast && toast.text"></span><button @click="undo()">Undo</button></div>
   </div>
 
   <dialog x-ref="reset" aria-labelledby="h-reset">
@@ -632,6 +681,9 @@
   </dialog>
 
   <script>
+    // Lets the page open with no signal. See sw.js.
+    if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
+
     // ---------- Storage (same keys as before, so existing checks carry over) ----------
     const store = {
       read(key, fallback) {
@@ -694,13 +746,18 @@
 
         savedRepo: store.read('savedRepo', []),
         managing: false,
-        newFriend: '',
 
         people: store.read('people', []),
         payerMap: store.read('payerMap', {}),
         colorMap: store.read('colorMap', {}),
         newPersonName: '',
         personError: '',
+
+        paidBy: store.read('paidBy', ''),      // who paid the restaurant
+        paidBack: store.read('paidBack', {}),  // name -> cents they've paid back
+        payFor: store.read('payFor', {}),      // name -> their Venmo and Zelle
+        tipPct: parseInt(store.read('tipPct', '')) || null,
+        toast: null,
 
         items: store.read('items', []),
         draft: { name: '', price: '', shares: {} },
@@ -726,10 +783,19 @@
           this.items = this.items.map(item => this.upgradeItem(item));
           this.people.forEach(p => this.giveColor(p));
           this.readHash();
+          // Once: save people added before names were saved automatically.
+          if (!store.read('autoSaved', '')) {
+            this.people.forEach(p => this.saveFriend(p));
+            store.write('savedRepo', this.savedRepo);
+            store.write('autoSaved', '1');
+          }
 
           ['savedRepo', 'people', 'payerMap', 'colorMap', 'items', 'quickBill', 'quickTipPercent',
-           'quickPeople', 'quickSplitTotal', 'quickSplitPeople', 'payVenmo', 'payZelle', 'showItems']
+           'quickPeople', 'quickSplitTotal', 'quickSplitPeople', 'payVenmo', 'payZelle', 'showItems', 'paidBy', 'paidBack', 'payFor']
             .forEach(key => this.$watch(key, v => store.write(key, v)));
+          this.$watch('tipPct', v => store.write('tipPct', v || ''));
+          this.$watch('view', () => { this.toast = null; this.paintBar(); });
+          this.$nextTick(() => this.paintBar());
           EXTRA_KEYS.forEach(key => this.$watch('extras.' + key, v => store.write(key, v)));
 
           new IntersectionObserver(([e]) => { this.receiptInView = e.isIntersecting; }, { rootMargin: '0px 0px -80px' })
@@ -764,6 +830,24 @@
           this.dark = !this.dark;
           document.documentElement.classList.toggle('dark', this.dark);
           store.write('darkMode', this.dark);
+          this.paintBar();
+        },
+        // Match the browser's own top bar to the page color.
+        paintBar() {
+          document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.body).backgroundColor;
+        },
+
+        // ---------- Undo ----------
+        offerUndo(text, back) {
+          const t = { text, back };
+          this.toast = t;
+          clearTimeout(this.toastTimer);
+          this.toastTimer = setTimeout(() => { this.toast = null; }, 8000);
+        },
+        undo() {
+          const t = this.toast;
+          this.toast = null;
+          if (t) t.back();
         },
         plural: (n, one, many) => n + ' ' + (n === 1 ? one : many),
         cents, money,
@@ -790,28 +874,56 @@
           if (!name) { this.personError = 'Type a name first.'; return; }
           const taken = this.findName(this.people, name);
           if (taken) { this.personError = taken + ' is already here. Add a last initial to tell them apart.'; return; }
-          this.seat(name);
+          const known = this.findName(this.savedRepo, name) || name; // "amy" becomes the saved "Amy"
+          this.saveFriend(known);
+          this.seat(known);
           this.newPersonName = '';
         },
         togglePerson(name) { this.people.includes(name) ? this.removePerson(name) : this.seat(name); },
         removePerson(name) {
+          const was = {
+            at: this.people.indexOf(name), payer: this.payerMap[name], color: this.colorMap[name],
+            paidBill: this.paidBy === name, paidBack: this.paidBack[name],
+            covered: this.people.filter(p => p !== name && this.payerMap[p] === name),
+            shares: this.items.filter(x => this.qty(x.shares, name)).map(x => [x.id, x.shares[name]])
+          };
           this.people = this.people.filter(p => p !== name);
           delete this.payerMap[name];
           delete this.colorMap[name];
-          this.people.forEach(p => { if (this.payerMap[p] === name) this.payerMap[p] = p; });
+          delete this.paidBack[name];
+          if (was.paidBill) this.paidBy = '';
+          was.covered.forEach(p => { this.payerMap[p] = p; });
           // An item only they had stays on the check as "Nobody yet" instead of being passed to others.
           [this.draft, this.edit, ...this.items].forEach(x => { delete x.shares[name]; });
+
+          this.offerUndo('Removed ' + name, () => {
+            if (this.people.includes(name)) return;
+            if (this.people.some(p => this.colorMap[p] === was.color)) this.giveColor(name);
+            else this.colorMap[name] = was.color;
+            this.payerMap[name] = was.payer || name;
+            was.covered.forEach(p => { if (this.people.includes(p)) this.payerMap[p] = name; });
+            was.shares.forEach(([id, n]) => {
+              const item = this.items.find(x => x.id === id);
+              if (item && !item.everyone) item.shares[name] = n;
+            });
+            if (was.paidBack) this.paidBack[name] = was.paidBack;
+            if (was.paidBill && !this.payer) this.paidBy = name;
+            this.people.splice(was.at, 0, name);
+          });
         },
         payerOf(p) {
           const payer = this.payerMap[p];
           return this.people.includes(payer) ? payer : p;
         },
-        addFriend() {
-          const name = this.newFriend.trim();
-          if (name && !this.findName(this.savedRepo, name)) this.savedRepo.push(name);
-          this.newFriend = '';
+        saveFriend(name) { if (!this.findName(this.savedRepo, name)) this.savedRepo.push(name); },
+        removeFriend(name) {
+          const at = this.savedRepo.indexOf(name);
+          this.savedRepo = this.savedRepo.filter(f => f !== name);
+          this.offerUndo('Removed ' + name + ' from saved friends', () => {
+            if (!this.savedRepo.includes(name)) this.savedRepo.splice(at, 0, name);
+          });
+          if (!this.savedRepo.length) this.managing = false;
         },
-        removeFriend(name) { this.savedRepo = this.savedRepo.filter(f => f !== name); },
 
         // ---------- Shares ----------
         // Read shares[p] directly: Alpine only redraws for keys it saw being read.
@@ -865,13 +977,43 @@
           this.editingId = null;
         },
         removeItem(id) {
-          this.items = this.items.filter(x => x.id !== id);
+          const at = this.items.findIndex(x => x.id === id);
+          const [item] = this.items.splice(at, 1);
           if (this.editingId === id) this.editingId = null;
+          this.offerUndo('Deleted ' + item.name, () => { this.items.splice(at, 0, item); });
         },
+
+        // ---------- Tip by percent ----------
+        get subtotal() { return this.items.reduce((s, x) => s + cents(x.price), 0); },
+        pickTip(pct) {
+          this.tipPct = this.tipPct === pct ? null : pct;
+          if (!this.tipPct) this.extras.tip = '';
+        },
+        syncTip() {
+          if (this.tipPct) this.extras.tip = this.subtotal ? (Math.round(this.subtotal * this.tipPct / 100) / 100).toFixed(2) : '';
+        },
+
+        // ---------- Paying back ----------
+        get payer() { return this.people.includes(this.paidBy) ? this.paidBy : ''; },
+        owes(o) { return !!this.payer && !o.nobody && o.name !== this.payer && o.total > 0; },
+        settled(o) { return this.owes(o) && this.paidBack[o.name] === o.total; },
+        settle(o, yes) { yes ? this.paidBack[o.name] = o.total : delete this.paidBack[o.name]; },
+        get stillOwed() { return this.owed.reduce((s, o) => s + (this.owes(o) && !this.settled(o) ? o.total : 0), 0); },
+        // Details belong to whoever paid, so a friend's bill never goes out with your Venmo on it.
+        payDetail(kind) {
+          if (!this.payer) return kind === 'venmo' ? this.payVenmo : this.payZelle;
+          return (this.payFor[this.payer] || {})[kind] || '';
+        },
+        setPay(kind, v) {
+          if (this.payer) this.payFor[this.payer] = { ...this.payFor[this.payer], [kind]: v };
+          else if (kind === 'venmo') this.payVenmo = v;
+          else this.payZelle = v;
+        },
+        useMine() { this.payFor[this.payer] = { venmo: this.payVenmo, zelle: this.payZelle }; },
 
         // ---------- The math (all in cents) ----------
         get check() {
-          const c = { subtotal: this.items.reduce((s, x) => s + cents(x.price), 0) };
+          const c = { subtotal: this.subtotal };
           EXTRA_KEYS.forEach(k => { c[k] = cents(this.extras[k]); });
           c.discount = Math.min(c.discount, c.subtotal);
           c.grand = c.subtotal - c.discount + c.tax + c.tip + c.serviceCharge + c.otherFees;
@@ -958,10 +1100,11 @@
         },
 
         // ---------- Messages ----------
-        get payLine() {
-          const ways = [['Venmo', this.payVenmo], ['Zelle', this.payZelle]].filter(([, v]) => v.trim());
-          return ways.length ? '\n\nPay me back:\n' + ways.map(([k, v]) => `${k}: ${v.trim()}`).join('\n') : '';
+        payLines(venmo, zelle, who) {
+          const ways = [['Venmo', venmo], ['Zelle', zelle]].filter(([, v]) => v.trim());
+          return ways.length ? `\n\nPay ${who} back:\n` + ways.map(([k, v]) => `${k}: ${v.trim()}`).join('\n') : '';
         },
+        get payLine() { return this.payLines(this.payDetail('venmo'), this.payDetail('zelle'), this.payer || 'me'); },
         // Everything that isn't food, folded into one short amount.
         rest(o) {
           const net = o.total - o.subtotal;
@@ -972,20 +1115,28 @@
         },
         amount: c => (c < 0 ? '-' : '') + money(Math.abs(c)),
         get groupText() {
+          const to = this.payer;
           const lines = this.owed.map(o => {
-            const head = `${o.name}: ${money(o.total)}${o.covering.length ? ` (covers ${o.covering.join(', ')})` : ''}`;
+            const cover = o.covering.length ? ` (covers ${o.covering.join(', ')})` : '';
+            let head = `${o.name}: ${money(o.total)}${cover}`;
+            if (this.settled(o)) return `✅ ${o.name} paid ${money(o.total)}${cover}`;
+            if (this.owes(o)) head = `${o.name} owes ${to} ${money(o.total)}${cover}`;
+            else if (to && o.name === to) head = `${to}’s own share: ${money(o.total)}${cover}`;
             if (!this.showItems || o.nobody) return head;
             return [head, ...[...o.had, ...this.rest(o)].map(h => `  ${h.name} ${this.amount(h.cost)}`)].join('\n');
           });
-          return `🧾 The bill was ${money(this.check.grand)}. Here’s the split:\n\n${lines.join(this.showItems ? '\n\n' : '\n')}${this.payLine}`;
+          const open = to ? `${to} paid the ${money(this.check.grand)} bill.` : `The bill was ${money(this.check.grand)}.`;
+          return `🧾 ${open} Here’s the split:\n\n${lines.join(this.showItems ? '\n\n' : '\n')}${to && !this.stillOwed ? '' : this.payLine}`;
         },
         personText(o) {
           const lines = [...o.had, ...this.rest(o)].map(h => `${h.name} ${this.amount(h.cost)}`);
-          return `Hey ${o.name}, your share is ${money(o.total)}.${lines.length ? '\n\n' + lines.join('\n') : ''}${this.payLine}`;
+          if (this.settled(o)) return `Hey ${o.name}, got your ${money(o.total)}. All settled, thanks!`;
+          const open = this.owes(o) ? `you owe ${this.payer} ${money(o.total)}` : `your share is ${money(o.total)}`;
+          return `Hey ${o.name}, ${open}.${lines.length ? '\n\n' + lines.join('\n') : ''}${this.payLine}`;
         },
         evenText(r, n) {
           const each = r.extra ? `${money(r.high)} from ${r.extra} of us, ${money(r.low)} from the rest` : `${money(r.low)} each`;
-          return `🧾 ${money(r.total)}${r.tip ? ` with ${money(r.tip)} tip` : ''}, split ${n} ${n === 1 ? 'way' : 'ways'}: ${each}${this.payLine}`;
+          return `🧾 ${money(r.total)}${r.tip ? ` with ${money(r.tip)} tip` : ''}, split ${n} ${n === 1 ? 'way' : 'ways'}: ${each}${this.payLines(this.payVenmo, this.payZelle, 'me')}`;
         },
         // On phones, open the share sheet (Messages, WhatsApp and so on). Elsewhere, copy.
         async send(text, key) {
@@ -1014,7 +1165,9 @@
           setTimeout(() => { if (this.copied === key) this.copied = null; }, 2000);
         },
         resetView() {
+          this.toast = null;
           if (this.view === 'itemized') {
+            this.paidBy = ''; this.paidBack = {}; this.tipPct = null;
             this.people = []; this.payerMap = {}; this.colorMap = {}; this.items = [];
             this.editingId = null;
             this.draft = { name: '', price: '', shares: {} };
